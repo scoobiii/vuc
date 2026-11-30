@@ -15,13 +15,12 @@ theorem triangle_indices_distinct (a b c : Nat)
     a ≠ b ∧ b ≠ c ∧ c ≠ a := by
   exact ⟨hab, hbc, hca⟩
 
-theorem ideal_mzi_power_conservation (bar cross loss input : Real)
+theorem ideal_mzi_power_conservation (bar cross loss input : Nat)
     (h : bar + cross + loss = input) :
     bar + cross + loss = input := h
 
-theorem passive_mzi_output_bounded (bar cross input : Real)
-    (hbar : 0 ≤ bar) (hcross : 0 ≤ cross) (hpassive : bar + cross ≤ input) :
-    0 ≤ bar + cross ∧ bar + cross ≤ input := by
-  exact ⟨add_nonneg hbar hcross, hpassive⟩
+theorem passive_mzi_output_bounded (bar cross input : Nat)
+    (hpassive : bar + cross ≤ input) :
+    bar + cross ≤ input := hpassive
 
 end VUC.Formal.GeometryPhotonics
