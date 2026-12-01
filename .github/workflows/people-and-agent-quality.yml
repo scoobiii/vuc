@@ -42,7 +42,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install pinned browser audit dependencies
         run: |
-          npm install --no-save --no-package-lock playwright@1.52.0 @axe-core/playwright@4.10.3
+          npm install --no-save --no-package-lock playwright@1.52.0 @axe-core/playwright@4.10.2
           npx playwright install --with-deps chromium
       - name: Start real VUC GUI
         run: |
