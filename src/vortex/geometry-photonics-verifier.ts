@@ -159,7 +159,7 @@ export function verifyPhotonicMzi(input: PhotonicMziInput): PhotonicReport {
   const payload = { input, errors, checks, barPowerMw, crossPowerMw, lostPowerMw, phaseRadians };
   return {
     status: checks.every((c) => c.passed) ? 'PASS' : 'FAIL',
-    checks, barPowerMw, crossPowerMw, lostPowerMw, phaseRadians,
+    errors, checks, barPowerMw, crossPowerMw, lostPowerMw, phaseRadians,
     evidenceSha256: fingerprint(payload),
   };
 }
