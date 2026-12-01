@@ -237,6 +237,10 @@ O VUC trabalha com provas e evidências de execução, incluindo fluxos baseados
 
 Esses mecanismos provam **claims específicos**. Eles não significam que qualquer side-effect externo esteja automaticamente comprovado.
 
+### Verificação fotônica (escopo inicial)
+
+A branch de evolução inclui verificadores analíticos de malha triangular e MZI. Eles não são solver eletromagnético, PDK, DRC nem validação experimental de TFLN. Para a literatura de guias e microrressonadores, consulte o [índice de referências fotônicas](./docs/PHOTONICS-REFERENCE-INDEX.md), o [roadmap de verificação de ressonadores](./docs/PHOTONIC-RESONATOR-VERIFICATION-ROADMAP.md) e o [catálogo mantido pelo OIX](https://github.com/scoobiii/oix/blob/main/docs/research/TFLN-REFERENCE-CATALOG.md).
+
 ---
 
 ## CI
