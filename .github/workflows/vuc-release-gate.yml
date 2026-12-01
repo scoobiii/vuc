@@ -115,7 +115,7 @@ jobs:
           test -s AGENTS.md
           grep -Fq 'Agent output is untrusted input.' AGENTS.md
           export OLLAMA_HOST=127.0.0.1:11434
-          if ! command -v ollama >/dev/null 2>&1; then curl -fsSL https://ollama.com/install.sh | sh; fi
+          if ! command -v ollama >/dev/null 2>&1; then curl --retry 5 --retry-all-errors --retry-delay 2 -fsSL https://ollama.com/install.sh | sh; fi
           command -v ollama
           ollama --version
           OLLAMA_LOG="$RUNNER_TEMP/ollama.log"

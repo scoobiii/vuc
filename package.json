@@ -83,7 +83,7 @@
     "vuc:llms": "tsx scripts/vua-llm-resolve.ts",
     "vua:llms": "tsx scripts/vua-llm-resolve.ts",
     "mcp": "tsx bin/mcp-server.js",
-    "test:security": "tsx tests/oauth-security.test.ts && tsx tests/security-full-audit.test.ts && npm run test:trust-anchor",
+    "test:security": "tsx tests/oauth-security.test.ts && tsx tests/security-full-audit.test.ts && npm run test:trust-anchor && node --test tests/parametrix-vuc-verifier.test.mjs",
     "test:k6": "tsx tests/k6/k6-runner.ts",
     "test:k6:industry": "tsx tests/k6/k6-runner.ts industry",
     "test:k6:smoke": "tsx tests/k6/k6-runner.ts smoke",
@@ -153,7 +153,7 @@
     "typescript": "~5.8.2"
   },
   "overrides": {
-    "@grpc/grpc-js": "1.14.5",
+    "@grpc/grpc-js": "1.14.7",
     "qs": "6.16.0",
     "proxy-addr": "2.0.8",
     "source-map-js": "1.2.2"
