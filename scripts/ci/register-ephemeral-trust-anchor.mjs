@@ -4,7 +4,7 @@
  *
  * This is NOT a production trust bootstrap. It provisions the short-lived
  * workflow trust store from the test server's advertised ephemeral identity
- * so the API exercises the same external-file lookup path as deployments.
+ * so trusted load scenarios exercise the external-file lookup path after the untrusted-proof smoke has completed.
  * Production trust anchors must be provisioned out-of-band by an operator.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
