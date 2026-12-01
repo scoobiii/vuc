@@ -410,3 +410,9 @@ MIT.
 **Código existir não significa que rodou.  
 Rodar não significa que o efeito externo foi comprovado.  
 Prova específica é melhor que afirmação genérica.**
+
+
+## Verificação do ecossistema fotônico
+
+- [Contrato de evidência para PIC, gates ópticos, sistema completo, carregadores, baterias, docks, acessórios, fabricação e benchmarks](docs/photonic-ecosystem/VERIFICATION-EVIDENCE-CONTRACT.md)
+- Esta especificação não amplia automaticamente a lista de verificadores implementados. PASS permanece restrito aos gates realmente executados.
