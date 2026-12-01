@@ -68,6 +68,13 @@ test('balanced MZI conserves power and routes at zero and half-wave voltage', ()
   assert.ok(bar.checks.every((c) => c.passed));
 });
 
+test('zero insertion loss is valid and conserves all input power', () => {
+  const r = verifyPhotonicMzi({ wavelengthNm: 1550, inputPowerMw: 1, driveVoltage: 0, halfWaveVoltage: 4, insertionLossDb: 0 });
+  assert.equal(r.status, 'PASS');
+  assert.equal(r.lostPowerMw, 0);
+  assert.equal(r.barPowerMw + r.crossPowerMw, 1);
+});
+
 test('lossy MZI remains passive and records dissipated optical power', () => {
   const r = verifyPhotonicMzi({ wavelengthNm: 1310, inputPowerMw: 2, driveVoltage: 2, halfWaveVoltage: 4, insertionLossDb: 3 });
   assert.equal(r.status, 'PASS');
