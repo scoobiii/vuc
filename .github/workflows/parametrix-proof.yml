@@ -1,28 +1,62 @@
 name: ParametrIX VUC Proof Verification
+
 on:
   workflow_dispatch:
     inputs:
+      parametrix_ref:
+        description: 'Exact ParametrIX branch, tag, or commit to verify'
+        required: true
+        default: main
+        type: string
       proof_path:
-        description: 'Caminho para proof/vuc-latest.json ou artefato equivalente'
+        description: 'Path to the proof JSON inside the checked-out ParametrIX revision'
         required: true
         default: proof/vuc-latest.json
         type: string
+
 permissions:
   contents: read
+
 jobs:
   verify-parametrix-proof:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - name: Checkout VUC verifier
+        uses: actions/checkout@v4
+
+      - name: Checkout exact ParametrIX revision
+        uses: actions/checkout@v4
         with:
           repository: scoobiii/parametrIX
           path: parametrix
-          ref: main
-      - name: Verify independent Ed25519 VUC certificate
-        run: node integrations/parametrix/verify-vuc-proof.mjs "parametrix/${{ inputs.proof_path }}"
-      - name: Upload verified proof
+          ref: ${{ inputs.parametrix_ref }}
+          persist-credentials: false
+
+      - name: Validate verifier inputs and trust anchor
+        env:
+          PROOF_PATH: ${{ inputs.proof_path }}
+          TRUSTED_FINGERPRINT: ${{ secrets.VUC_TRUSTED_PUBLIC_KEY_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PROOF_PATH" =~ ^[A-Za-z0-9._/-]+\.json$ ]]
+          [[ "$PROOF_PATH" != /* && "$PROOF_PATH" != *".."* ]]
+          [[ "$TRUSTED_FINGERPRINT" =~ ^[a-f0-9]{64}$ ]] || {
+            echo "::error::Configure VUC_TRUSTED_PUBLIC_KEY_SHA256 with the trusted Ed25519 SPKI SHA-256 fingerprint."
+            exit 1
+          }
+          test -f "parametrix/$PROOF_PATH"
+
+      - name: Verify Ed25519 signature and trusted identity
+        env:
+          PROOF_PATH: ${{ inputs.proof_path }}
+          VUC_TRUSTED_PUBLIC_KEY_SHA256: ${{ secrets.VUC_TRUSTED_PUBLIC_KEY_SHA256 }}
+        run: node integrations/parametrix/verify-vuc-proof.mjs "parametrix/$PROOF_PATH"
+
+      - name: Upload verified source proof
         uses: actions/upload-artifact@v4
         with:
           name: parametrix-vuc-proof
           path: parametrix/${{ inputs.proof_path }}
+          if-no-files-found: error
