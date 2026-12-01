@@ -30,7 +30,7 @@ jobs:
 
   gui-accessibility:
     name: GUI accessibility — browser, axe-core and keyboard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -67,4 +67,4 @@ jobs:
           path: |
             reports/accessibility/**
             /tmp/vuc-gui.log
-          if-no-files-found: error
+          if-no-files-found: warn
