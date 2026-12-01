@@ -44,8 +44,31 @@ jobs:
           {
             lean --version
             lean VUCFormal/FrotaAudit.lean
+            lean VUCFormal/GeometryPhotonics.lean
             echo "LEAN4_PROOFS=PASS"
           } 2>&1 | tee artifacts/lean4/lean4-verification.log
+
+      - name: Install official Z3 executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes z3
+          command -v z3
+          z3 --version
+
+      - name: Setup Node.js for evidence manifest
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
+      - name: VUC invokes Lean 4 and Z3 binaries
+        shell: bash
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/verify-formal.mjs 2>&1 | tee artifacts/lean4/vuc-formal-verification.log
 
       - name: Hash verification evidence
         if: always()
@@ -54,6 +77,12 @@ jobs:
           mkdir -p artifacts/lean4
           if [ -f VUCFormal/FrotaAudit.lean ]; then
             sha256sum VUCFormal/FrotaAudit.lean | tee artifacts/lean4/source.sha256
+          fi
+          if [ -f VUCFormal/GeometryPhotonics.lean ]; then
+            sha256sum VUCFormal/GeometryPhotonics.lean | tee -a artifacts/lean4/source.sha256
+          fi
+          if [ -f proof/geometry-photonics/check_constraints.py ]; then
+            sha256sum proof/geometry-photonics/check_constraints.py | tee -a artifacts/lean4/source.sha256
           fi
           if [ -f artifacts/lean4/lean4-verification.log ]; then
             sha256sum artifacts/lean4/lean4-verification.log | tee artifacts/lean4/log.sha256

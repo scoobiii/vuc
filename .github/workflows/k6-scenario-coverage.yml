@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   k6-scenarios:
-    name: K6 scenarios and industry coverage
+    name: Official k6 — complete live-service scenario suite
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,33 +26,76 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Start VUA HTTP server
+      - name: Install official Grafana k6
         run: |
-          npm run dev > /tmp/vua-server.log 2>&1 &
-          echo $! > /tmp/vua-server.pid
-          for attempt in {1..30}; do
-            if curl --fail --silent http://localhost:3000/api/health >/tmp/vua-health.json; then
-              cat /tmp/vua-health.json
-              break
-            fi
-            sleep 1
-          done
-          test -s /tmp/vua-health.json
+          set -euo pipefail
+          sudo gpg --dearmor --yes -o /usr/share/keyrings/k6-archive-keyring.gpg < <(curl -fsSL https://dl.k6.io/key.gpg)
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install --yes k6
+          k6 version
 
-      - name: Run complete K6 scenario matrix
+      - name: Start VUC HTTP service
         env:
-          BASE_URL: http://localhost:3000
+          VUC_TRUST_STORE: /tmp/vuc-ci-trust-store.json
+          VUC_CI_ALLOW_EPHEMERAL_TRUST_ANCHOR: "1"
+          CI: "true"
         run: |
-          set -e
-          npm run test:k6:smoke
-          npm run test:k6:load
-          npm run test:k6:stress
-          npm run test:k6:spike
-          npm run test:k6:soak
-          npm run test:k6:chaos
-          npm run test:k6:degradation
-          npm run test:k6:industry
+          set -euo pipefail
+          printf '{}\\n' > "$VUC_TRUST_STORE"
+          npm run dev > /tmp/vuc-server.log 2>&1 &
+          echo $! > /tmp/vuc-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health >/tmp/vuc-health.json; then
+              cat /tmp/vuc-health.json
+              exit 0
+            fi
+            if ! kill -0 "$(cat /tmp/vuc-server.pid)" 2>/dev/null; then
+              cat /tmp/vuc-server.log
+              echo "VUC_SERVER_EXITED_BEFORE_HEALTH"
+              exit 1
+            fi
+            sleep 2
+          done
+          cat /tmp/vuc-server.log
+          echo "VUC_SERVER_HEALTH_TIMEOUT"
+          exit 1
 
-      - name: Publish server log
+      - name: Execute untrusted-proof smoke before trust provisioning
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          CI: "true"
+        run: npm run test:k6 -- smoke
+
+      - name: Provision workflow-only ephemeral trust anchor for trusted scenarios
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          VUC_TRUST_STORE: /tmp/vuc-ci-trust-store.json
+          VUC_CI_ALLOW_EPHEMERAL_TRUST_ANCHOR: "1"
+          CI: "true"
+        run: node scripts/ci/register-ephemeral-trust-anchor.mjs
+
+      - name: Execute remaining real k6 scenarios with explicit trust anchor
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          CI: "true"
+        run: |
+          set -euo pipefail
+          npm run test:k6 -- load
+          npm run test:k6 -- stress
+          npm run test:k6 -- spike
+          npm run test:k6 -- soak
+          npm run test:k6 -- chaos
+          npm run test:k6 -- degradation
+          npm run test:k6 -- industry-all
+          npm run test:k6 -- nginx-db
+
+      - name: Upload k6 and server evidence
         if: always()
-        run: cat /tmp/vua-server.log || true
+        uses: actions/upload-artifact@v4
+        with:
+          name: vuc-k6-scenario-evidence
+          path: |
+            reports/k6/**
+            /tmp/vuc-server.log
+          if-no-files-found: warn

@@ -1,0 +1,70 @@
+name: People and Agent Quality
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  scrum-agile-analysis:
+    name: Scrum Agile Team Analyser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Analyse PR readiness, acceptance criteria and handoff
+        run: node .github/scripts/scrum-agile-analyser.mjs
+      - name: Upload team analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vuc-scrum-agile-analysis
+          path: reports/agile/scrum-agile-analysis.json
+          if-no-files-found: error
+
+  gui-accessibility:
+    name: GUI accessibility — browser, axe-core and keyboard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install application dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install pinned browser audit dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0 @axe-core/playwright@4.10.2
+          npx playwright install --with-deps chromium
+      - name: Start real VUC GUI
+        run: |
+          npm run dev > /tmp/vuc-gui.log 2>&1 &
+          echo $! > /tmp/vuc-gui.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/ >/dev/null; then exit 0; fi
+            if ! kill -0 "$(cat /tmp/vuc-gui.pid)" 2>/dev/null; then cat /tmp/vuc-gui.log; exit 1; fi
+            sleep 2
+          done
+          cat /tmp/vuc-gui.log
+          exit 1
+      - name: Run WCAG 2.2 AA audit and keyboard smoke test
+        env:
+          BASE_URL: http://127.0.0.1:3000
+        run: node tests/accessibility/gui-a11y.cjs
+      - name: Upload accessibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vuc-gui-accessibility-evidence
+          path: |
+            reports/accessibility/**
+            /tmp/vuc-gui.log
+          if-no-files-found: warn
