@@ -27,6 +27,7 @@ export interface PhotonicMziInput {
 }
 export interface PhotonicReport {
   status: 'PASS' | 'FAIL';
+  errors: string[];
   checks: GeometryCheck[];
   barPowerMw: number;
   crossPowerMw: number;
@@ -43,7 +44,12 @@ const cross = (a: Point3, b: Point3, c: Point3): Point3 => ({
   y: (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z),
   z: (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x),
 });
-const dot = (a: Point3, b: Point3): number => a.x * b.x + a.y * b.y + a.z * b.z;\nconst crossVectors = (a: Point3, b: Point3): Point3 => ({\n  x: a.y * b.z - a.z * b.y,\n  y: a.z * b.x - a.x * b.z,\n  z: a.x * b.y - a.y * b.x,\n});
+const dot = (a: Point3, b: Point3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+const crossVectors = (a: Point3, b: Point3): Point3 => ({
+  x: a.y * b.z - a.z * b.y,
+  y: a.z * b.x - a.x * b.z,
+  z: a.x * b.y - a.y * b.x,
+});
 
 function fingerprint(payload: unknown): string {
   return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
