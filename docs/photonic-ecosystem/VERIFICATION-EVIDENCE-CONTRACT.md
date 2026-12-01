@@ -1,6 +1,6 @@
 # VUC — contrato de verificação e evidência para ecossistema fotônico
 
-**Revisão:** 1.0 · **Estado:** especificação documental; não afirma que todos os verificadores estejam implementados.  
+**Revisão:** 1.0 · **Estado:** especificação documental; não afirma que todos os verificadores estejam implementados.
 **Princípio:** Proof over prose. VUC verifica claims delimitados; não certifica automaticamente computador físico, PIC, foundry ou TOP500.
 
 ## 1. Escopo
