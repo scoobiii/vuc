@@ -68,11 +68,14 @@ export default function () {
       headers: { 'Content-Type': 'application/json' },
     });
 
+    // This smoke environment deliberately has no provisioned external trust store.
+    // The independent verifier must reject the executor's self-selected key.
+    // Trusted-key success is covered by tests using the isolated external trust-anchor fixture.
     check(verifyRes, {
-      'verify status 200': (r) => r.status === 200,
-      'verify proof is valid': (r) => r.json('valid') === true,
-      'verify status is VERIFIED': (r) => r.json('status') === 'VERIFIED',
-      'verify signature check passed': (r) => r.json('checks.signature.passed') === true,
+      'verify endpoint responds': (r) => r.status === 200,
+      'untrusted proof is rejected': (r) => r.json('valid') === false,
+      'untrusted proof status is fail-closed': (r) => r.json('status') === 'VERIFICATION_FAILED',
+      'executor key is not trusted implicitly': (r) => r.json('checks.identity.passed') === false,
     });
   }
 
