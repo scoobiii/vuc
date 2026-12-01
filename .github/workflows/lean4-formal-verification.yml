@@ -57,14 +57,18 @@ jobs:
           command -v z3
           z3 --version
 
+      - name: Setup Node.js for evidence manifest
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
       - name: VUC invokes Lean 4 and Z3 binaries
         shell: bash
         env:
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run verify:formal 2>&1 | tee artifacts/lean4/vuc-formal-verification.log
+          node scripts/verify-formal.mjs 2>&1 | tee artifacts/lean4/vuc-formal-verification.log
 
       - name: Hash verification evidence
         if: always()
