@@ -126,6 +126,7 @@ export function verifyTriangleMesh(mesh: TriangleMesh, epsilon = 1e-10): Geometr
   if (!positiveVolume) errors.push('mesh-must-have-positive-nonzero-signed-volume');
 
   const checks = [
+    { id: 'valid-epsilon', passed: finite(epsilon) && epsilon > 0, measured: epsilon, limit: 'epsilon finite and > 0' },
     { id: 'minimum-mesh-size', passed: vertices.length >= 4 && triangles.length >= 4, measured: vertices.length + triangles.length, limit: '>= 8 total vertices+triangles; each >= 4' },
     { id: 'finite-coordinates', passed: finiteVertices, measured: vertices.filter((p) => p && finite(p.x) && finite(p.y) && finite(p.z)).length, limit: 'all coordinates finite' },
     { id: 'valid-indices', passed: validIndices, measured: triangles.length, limit: 'all indices reference existing vertices' },
