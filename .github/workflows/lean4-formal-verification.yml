@@ -48,12 +48,23 @@ jobs:
             echo "LEAN4_PROOFS=PASS"
           } 2>&1 | tee artifacts/lean4/lean4-verification.log
 
-      - name: Install Z3 and verify geometry / photonics constraints
+      - name: Install official Z3 executable
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m pip install --user z3-solver
-          python3 proof/geometry-photonics/check_constraints.py | tee -a artifacts/lean4/lean4-verification.log
+          sudo apt-get update
+          sudo apt-get install --yes z3
+          command -v z3
+          z3 --version
+
+      - name: VUC invokes Lean 4 and Z3 binaries
+        shell: bash
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify:formal 2>&1 | tee artifacts/lean4/vuc-formal-verification.log
 
       - name: Hash verification evidence
         if: always()
