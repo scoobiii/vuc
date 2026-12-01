@@ -19,7 +19,7 @@ const AxeBuilder = require('@axe-core/playwright').default;
       id: v.id, impact: v.impact, help: v.help,
       nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary }))
     }));
-    const blocking = violations.filter(v => ['critical', 'serious'].includes(v.impact));
+    const blocking = violations;
     await page.keyboard.press('Tab');
     const keyboard = await page.evaluate(() => {
       const el = document.activeElement;
