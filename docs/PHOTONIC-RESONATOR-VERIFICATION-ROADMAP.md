@@ -105,3 +105,8 @@ Uma futura formalização deve evitar teoremas tautológicos ou hipóteses que j
 - Wang et al. (2025), large-FSR high-Q TFLN microring, DOI: https://doi.org/10.1364/OL.559207
 
 **Conclusão:** PR #102 fornece uma primeira base analítica MZI e integridade de malha. Microrressonadores TFLN e verificação de processo/medição são uma extensão separada, dependente de novos contratos e dados experimentais.
+
+
+## Bibliografia de domínio
+
+O catálogo de papers TFLN/LNOI é mantido pelo OIX: [TFLN reference catalog](https://github.com/scoobiii/oix/blob/main/docs/research/TFLN-REFERENCE-CATALOG.md). O VUC não espelha PDFs protegidos nem trata valores publicados como critérios universais de aceitação. Cada medição deve preservar stack, geometria, comprimento de onda, método, incerteza, proveniência e hash da evidência.
