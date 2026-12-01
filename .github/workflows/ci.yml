@@ -163,8 +163,13 @@ jobs:
           k6 version
 
       - name: "AGENT test — start real VUC service for k6"
+        env:
+          VUC_TRUST_STORE: /tmp/vuc-ci-trust-store.json
+          VUC_CI_ALLOW_EPHEMERAL_TRUST_ANCHOR: "1"
+          CI: "true"
         run: |
           set -euo pipefail
+          printf '{}\\n' > "$VUC_TRUST_STORE"
           npm run dev > /tmp/vuc-k6-server.log 2>&1 &
           echo $! > /tmp/vuc-k6-server.pid
           for attempt in $(seq 1 60); do
@@ -183,11 +188,34 @@ jobs:
           echo "VUC_SERVER_HEALTH_TIMEOUT"
           exit 1
 
-      - name: "AGENT test — execute complete real k6 suite"
+      - name: "AGENT test — reject untrusted executor proof"
         env:
           BASE_URL: http://127.0.0.1:3000
           CI: "true"
-        run: npm run test:k6
+        run: npm run test:k6 -- smoke
+
+      - name: "AGENT test — provision CI-only ephemeral trust anchor"
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          VUC_TRUST_STORE: /tmp/vuc-ci-trust-store.json
+          VUC_CI_ALLOW_EPHEMERAL_TRUST_ANCHOR: "1"
+          CI: "true"
+        run: node scripts/ci/register-ephemeral-trust-anchor.mjs
+
+      - name: "AGENT test — execute trusted k6 scenarios"
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          CI: "true"
+        run: |
+          set -euo pipefail
+          npm run test:k6 -- load
+          npm run test:k6 -- stress
+          npm run test:k6 -- spike
+          npm run test:k6 -- soak
+          npm run test:k6 -- chaos
+          npm run test:k6 -- degradation
+          npm run test:k6 -- industry-all
+          npm run test:k6 -- nginx-db
 
       - name: "AGENT test — preserve k6 server log"
         if: always()
