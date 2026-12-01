@@ -43,7 +43,7 @@ const cross = (a: Point3, b: Point3, c: Point3): Point3 => ({
   y: (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z),
   z: (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x),
 });
-const dot = (a: Point3, b: Point3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+const dot = (a: Point3, b: Point3): number => a.x * b.x + a.y * b.y + a.z * b.z;\nconst crossVectors = (a: Point3, b: Point3): Point3 => ({\n  x: a.y * b.z - a.z * b.y,\n  y: a.z * b.x - a.x * b.z,\n  z: a.x * b.y - a.y * b.x,\n});
 
 function fingerprint(payload: unknown): string {
   return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
@@ -96,7 +96,7 @@ export function verifyTriangleMesh(mesh: TriangleMesh, epsilon = 1e-10): Geometr
       nonDegenerate = false;
       errors.push('triangle-' + i + '-is-degenerate');
     }
-    sixVolume += dot(pa, cross(pb, pc));
+    sixVolume += dot(pa, crossVectors(pb, pc));
 
     for (const [from, to] of [[a, b], [b, c], [c, a]] as Array<[number, number]>) {
       const low = Math.min(from, to), high = Math.max(from, to);
