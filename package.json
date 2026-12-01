@@ -126,7 +126,8 @@
     "test:s0": "tsx tests/s0-trust-anchor.test.ts && tsx tests/s0-llm-correctness.test.ts",
     "test:broker": "tsx tests/privileged-broker.test.ts",
     "test:governance-instruction": "tsx tests/governance-instruction.test.ts",
-    "test:geometry-photonics": "tsx tests/geometry-photonics-verifier.test.ts"
+    "test:geometry-photonics": "tsx tests/geometry-photonics-verifier.test.ts",
+    "verify:formal": "tsx scripts/verify-formal.ts"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.1.0",
