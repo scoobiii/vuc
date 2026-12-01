@@ -145,8 +145,8 @@ export function verifyTriangleMesh(mesh: TriangleMesh, epsilon = 1e-10): Geometr
 /** Ideal balanced MZI screening validator; does not replace FDTD/FEM or measured characterization. */
 export function verifyPhotonicMzi(input: PhotonicMziInput): PhotonicReport {
   const validInput = [
-    input?.wavelengthNm, input?.inputPowerMw, input?.halfWaveVoltage, input?.insertionLossDb,
-  ].every((v) => finite(v) && v > 0) && finite(input?.driveVoltage);
+    input?.wavelengthNm, input?.inputPowerMw, input?.halfWaveVoltage,
+  ].every((v) => finite(v) && v > 0) && finite(input?.insertionLossDb) && input.insertionLossDb >= 0 && finite(input?.driveVoltage);
   const errors: string[] = [];
   if (!validInput) errors.push('invalid-or-non-finite-photonic-input');
   const safeVpi = validInput ? input.halfWaveVoltage : 1;
@@ -158,7 +158,7 @@ export function verifyPhotonicMzi(input: PhotonicMziInput): PhotonicReport {
   const lostPowerMw = safePower - barPowerMw - crossPowerMw;
   const powerTolerance = Math.max(1e-10, safePower * 1e-9);
   const checks = [
-    { id: 'input-domain', passed: validInput, measured: errors.length, limit: 'all inputs finite; wavelength, power, Vpi and loss positive' },
+    { id: 'input-domain', passed: validInput, measured: errors.length, limit: 'all inputs finite; wavelength, power and Vpi positive; insertion loss finite and >= 0' },
     { id: 'nonnegative-port-power', passed: barPowerMw >= -powerTolerance && crossPowerMw >= -powerTolerance, measured: Math.min(barPowerMw, crossPowerMw), limit: 'bar and cross power >= 0' },
     { id: 'passive-output', passed: barPowerMw + crossPowerMw <= safePower + powerTolerance, measured: barPowerMw + crossPowerMw, limit: 'Pbar + Pcross <= Pin' },
     { id: 'power-conservation-with-loss', passed: Math.abs(barPowerMw + crossPowerMw + lostPowerMw - safePower) <= powerTolerance && lostPowerMw >= -powerTolerance, measured: barPowerMw + crossPowerMw + lostPowerMw, limit: 'Pbar + Pcross + Ploss = Pin' },
