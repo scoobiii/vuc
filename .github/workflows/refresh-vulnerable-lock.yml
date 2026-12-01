@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
           persist-credentials: true
       - uses: actions/setup-node@v4
         with:
@@ -32,7 +34,7 @@ jobs:
       - name: Install exact current lock
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Apply semver-compatible security fixes
-        run: npm audit fix --ignore-scripts --no-fund
+        run: npm audit fix --ignore-scripts --no-fund --audit-level=high
       - name: Require high-severity audit to pass
         run: npm audit --audit-level=high
       - name: Validate lockfile and commit only the lock
