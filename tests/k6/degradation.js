@@ -46,11 +46,13 @@ export const options = {
   thresholds: {
     local_failure_rate: ['rate<0.05'],
     cloud_failure_rate: ['rate<0.05'],
-    local_baseline_duration_ms: ['count>0'],
-    local_peak_duration_ms: ['count>0'],
+    // k6 Trend metrics support avg/min/max/med/p, not count.
+    // Count successful samples with the dedicated Counter metrics instead.
+    local_baseline_ops: ['count>0'],
+    local_peak_ops: ['count>0'],
     ...(CLOUDRUN_URL ? {
-      cloud_baseline_duration_ms: ['count>0'],
-      cloud_peak_duration_ms: ['count>0'],
+      cloud_baseline_ops: ['count>0'],
+      cloud_peak_ops: ['count>0'],
     } : {}),
   },
 };
