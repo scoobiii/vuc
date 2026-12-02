@@ -60,6 +60,20 @@ class ContractTests(unittest.TestCase):
         item["independent_review"] = True
         self.assertEqual(validate_record(item), [])
 
+    def test_field_type_and_empty_value_branches(self):
+        variants = []
+        item = record(); item["artifact_id"] = 7; variants.append((item, "artifact_id must be a non-empty string"))
+        item = record(); item["artifact_id"] = "   "; variants.append((item, "artifact_id must be a non-empty string"))
+        item = record(); item["source"] = "not-an-object"; variants.append((item, "source.uri is required"))
+        item = record(); item["toolchain"] = "not-an-object"; variants.append((item, "toolchain.name and toolchain.version are required"))
+        item = record(); item["toolchain"] = {"name": "solver"}; variants.append((item, "toolchain.name and toolchain.version are required"))
+        item = record(); item["limitations"] = "not-a-list"; variants.append((item, "limitations must be a non-empty list"))
+        item = record(); item["inputs_sha256"] = None; variants.append((item, "inputs_sha256 must be a lowercase SHA-256 hex digest"))
+        item = record(); item["result_sha256"] = "g" * 64; variants.append((item, "result_sha256 must be a lowercase SHA-256 hex digest"))
+        for candidate, expected in variants:
+            with self.subTest(expected=expected, candidate=candidate):
+                self.assertIn(expected, validate_record(candidate))
+
     def test_sha256_file_and_load_record(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "record.json"
