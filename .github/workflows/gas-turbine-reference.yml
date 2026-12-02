@@ -1,0 +1,42 @@
+name: gas-turbine-reference-toolchain
+on:
+  pull_request:
+    paths:
+      - "tools/gas_turbine/**"
+      - "tests/gas_turbine/**"
+      - "docs/gas-turbine/**"
+      - ".github/workflows/gas-turbine-reference.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/gas_turbine/**"
+      - "tests/gas_turbine/**"
+      - "docs/gas-turbine/**"
+      - ".github/workflows/gas-turbine-reference.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract-and-toolchain:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system engineering binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gmsh freecad
+          command -v gmsh
+          command -v FreeCAD || command -v freecad
+      - name: Install Python engineering and test packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install openmdao cadquery meshio pytest pytest-cov
+      - name: Verify importable toolchain
+        run: |
+          python -c "import openmdao, cadquery, meshio; print('OpenMDAO/CadQuery/meshio imports: PASS')"
+      - name: Enforce 100% coverage for GT-1 contract module
+        run: |
+          python -m pytest tests/gas_turbine --cov=tools.gas_turbine.contract --cov-branch --cov-report=term-missing --cov-fail-under=100
