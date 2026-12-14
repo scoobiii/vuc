@@ -410,3 +410,11 @@ MIT.
 **Código existir não significa que rodou.  
 Rodar não significa que o efeito externo foi comprovado.  
 Prova específica é melhor que afirmação genérica.**
+
+## Gestão da unidade — MEX Workforce
+
+- [Portal de gestão](./docs/management/index.html)
+- [Charter, autonomia e limites](./docs/management/TEAM-CHARTER.md)
+- [Metas e scorecard](./docs/management/UNIT-GOALS.md)
+
+As personas são agentes digitais fictícios. Metas são propostas; indicadores sem evidência permanecem UNVERIFIED. Aprovações de alto impacto permanecem humanas.
